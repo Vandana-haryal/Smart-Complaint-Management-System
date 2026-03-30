@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh
+        }
+
+        nav {
+            background: #161b22;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #e94560
+        }
+
+        .logout {
+            background: transparent;
+            border: 1px solid #e94560;
+            color: #e94560;
+            padding: 7px 18px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .logout:hover {
+            background: #e94560;
+            color: white
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 28px;
+            background: #161b22;
+            border-radius: 12px;
+            padding: 6px;
+            width: fit-content
+        }
+
+        .tab {
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #a0aec0
+        }
+
+        .tab.active {
+            background: #e94560;
+            color: white;
+            font-weight: 600
+        }
+
+        .panel {
+            display: none
+        }
+
+        .panel.active {
+            display: block
+        }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 20px
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #e94560
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            color: #a0aec0;
+            margin-bottom: 6px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            outline: none;
+            font-family: inherit
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #e94560
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem
+        }
+
+        .btn-primary {
+            background: #e94560;
+            color: white
+        }
+
+        .btn-primary:hover {
+            opacity: 0.85
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            color: #a0aec0;
+            font-size: 0.8rem;
+            padding: 10px 14px;
+            border-bottom: 1px solid #30363d
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #21262d;
+            font-size: 0.9rem
+        }
+
+        .badge {
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700
+        }
+
+        .badge.PENDING {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24
+        }
+
+        .badge.IN_PROGRESS {
+            background: rgba(96, 165, 250, 0.15);
+            color: #60a5fa
+        }
+
+        .badge.RESOLVED {
+            background: rgba(72, 199, 142, 0.15);
+            color: #48c78e
+        }
+
+        .badge.REJECTED {
+            background: rgba(233, 69, 96, 0.15);
+            color: #e94560
+        }
+
+        .empty {
+            color: #a0aec0;
+            text-align: center;
+            padding: 40px
+        }
+
+        .track-row {
+            display: flex;
+            gap: 12px
+        }
+
+        .track-row input {
+            margin-bottom: 0
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+            color: white
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            max-width: 75%
+        }
+
+        .msg-user {
+            background: #e94560;
+            margin-left: auto;
+            text-align: right
+        }
+
+        .msg-admin {
+            background: #21262d
+        }
+
+        .msg-meta {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            margin-top: 4px
+        }
+
+        .msg-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px
+        }
+
+        .msg-box input {
+            margin-bottom: 0;
+            flex: 1
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="brand">SmartComplaint</div>
+        <div style="display:flex;align-items:center;gap:16px">
+            <span style="color:#a0aec0;font-size:0.9rem" id="userName"></span>
+            <button class="logout" onclick="logout()">Sign Out</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('file')">📝 File Complaint</div>
+            <div class="tab" onclick="switchTab('mine')">📋 My Complaints</div>
+            <div class="tab" onclick="switchTab('track')">🔍 Track by ID</div>
+        </div>
+
+        <!-- File Complaint -->
+        <div class="panel active" id="panel-file">
+            <div class="card">
+                <h3>New Complaint</h3>
+                <label>Title</label>
+                <input type="text" id="c-title" placeholder="Brief summary" />
+                <label>Description</label>
+                <textarea id="c-desc" placeholder="Describe the issue in detail..."></textarea>
+                <label>Category</label>
+                <select id="c-cat">
+                    <option value="INFRASTRUCTURE">Infrastructure</option>
+                    <option value="ACADEMIC">Academic</option>
+                    <option value="HOSTEL">Hostel</option>
+                    <option value="ADMINISTRATION">Administration</option>
+                    <option value="OTHER">Other</option>
+                </select>
+                <button class="btn btn-primary" onclick="fileComplaint()">Submit Complaint →</button>
+            </div>
+        </div>
+
+        <!-- My Complaints -->
+        <div class="panel" id="panel-mine">
+            <div class="card">
+                <h3>My Complaint History</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Admin Note</th>
+                            <th>Messages</th>
+                        </tr>
+                    </thead>
+                    <tbody id="myTable">
+                        <tr>
+                            <td colspan="6" class="empty">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Track by ID -->
+        <div class="panel" id="panel-track">
+            <div class="card">
+                <h3>Track a Complaint</h3>
+                <div class="track-row">
+                    <input type="text" id="trackId" placeholder="e.g. CMP-20240520-0001" />
+                    <button class="btn btn-primary" onclick="trackComplaint()">Search</button>
+                </div>
+                <div id="trackResult" style="margin-top:20px"></div>
+                <!-- Inline inbox for tracked complaint -->
+                <div id="inboxSection" style="display:none;margin-top:24px">
+                    <h3 style="color:#e94560;margin-bottom:14px">💬 Messages</h3>
+                    <div id="msgThread" style="max-height:300px;overflow-y:auto"></div>
+                    <div class="msg-box">
+                        <input type="text" id="msgInput" placeholder="Type a message to admin..." />
+                        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+        if (!user || user.isAdmin) window.location.href = 'index.html';
+        document.getElementById('userName').textContent = '👋 ' + user.name;
+
+        let activeComplaintId = null;
+
+        function switchTab(name) {
+            const tabs = ['file', 'mine', 'track'];
+            document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', tabs[i] === name));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+            if (name === 'mine') loadMyComplaints();
+        }
+
+        async function fileComplaint() {
+            const title = document.getElementById('c-title').value.trim();
+            const desc = document.getElementById('c-desc').value.trim();
+            const cat = document.getElementById('c-cat').value;
+            if (!title) { showToast('Please enter a title.', '#e94560'); return; }
+
+            const res = await fetch('/api/complaints', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: String(user.userId), userName: user.name,
+                    userEmail: user.email, title, description: desc, category: cat
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✔ Filed! ID: ' + data.id + ' — Check your email.', '#48c78e');
+                document.getElementById('c-title').value = '';
+                document.getElementById('c-desc').value = '';
+            } else {
+                showToast(data.error, '#e94560');
+            }
+        }
+
+        async function loadMyComplaints() {
+            const res = await fetch('/api/complaints/my/' + user.userId);
+            const data = await res.json();
+            const tb = document.getElementById('myTable');
+            if (!data.length) {
+                tb.innerHTML = '<tr><td colspan="6" class="empty">No complaints yet.</td></tr>';
+                return;
+            }
+            tb.innerHTML = data.map(c => `
+      <tr>
+        <td style="font-size:0.8rem;color:#a0aec0">${c.id}</td>
+        <td>${c.title}</td>
+        <td>${c.category}</td>
+        <td><span class="badge ${c.status}">${c.status}</span></td>
+        <td style="color:#a0aec0;font-size:0.85rem">${c.adminRemarks}</td>
+        <td><button class="btn btn-primary" style="padding:5px 12px;font-size:0.8rem"
+              onclick="openInbox('${c.id}')">💬 Chat</button></td>
+      </tr>`).join('');
+        }
+
+        async function trackComplaint() {
+            const id = document.getElementById('trackId').value.trim();
+            if (!id) return;
+            const res = await fetch(`/api/complaints/${id}?userId=${user.userId}`);
+            const data = await res.json();
+            const el = document.getElementById('trackResult');
+            if (!res.ok) {
+                el.innerHTML = `<p style="color:#e94560">${data.error}</p>`;
+                document.getElementById('inboxSection').style.display = 'none';
+            } else {
+                el.innerHTML = `
+        <div style="background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:18px">
+          <p><strong>ID:</strong> ${data.id}</p>
+          <p><strong>Title:</strong> ${data.title}</p>
+          <p><strong>Category:</strong> ${data.category}</p>
+          <p><strong>Status:</strong> <span class="badge ${data.status}">${data.status}</span></p>
+          <p><strong>Filed:</strong> ${data.registeredAt}</p>
+          <p><strong>Admin Note:</strong> ${data.adminRemarks}</p>
+        </div>`;
+                openInbox(data.id);
+            }
+        }
+
+        async function openInbox(complaintId) {
+            activeComplaintId = complaintId;
+            document.getElementById('inboxSection').style.display = 'block';
+            const res = await fetch('/api/inbox/' + complaintId);
+            const msgs = await res.json();
+            const thread = document.getElementById('msgThread');
+            thread.innerHTML = msgs.length ? msgs.map(m => `
+      <div class="msg-bubble ${m.senderRole === 'USER' ? 'msg-user' : 'msg-admin'}">
+        <div>${m.content}</div>
+        <div class="msg-meta">${m.senderName} · ${m.sentAt}</div>
+      </div>`).join('') : '<p style="color:#a0aec0;font-size:0.85rem">No messages yet.</p>';
+            thread.scrollTop = thread.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const content = document.getElementById('msgInput').value.trim();
+            if (!content || !activeComplaintId) return;
+            await fetch('/api/inbox/send', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    complaintId: activeComplaintId, senderName: user.name,
+                    senderRole: 'USER', content
+                })
+            });
+            document.getElementById('msgInput').value = '';
+            openInbox(activeComplaintId);
+        }
+
+        function showToast(msg, color = '#48c78e') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.background = color; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 4000);
+        }
+
+        function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Complaint System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: white;
+    }
+    .logo { font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
+    .logo span { color: #e94560; }
+    .subtitle { color: #a0aec0; margin-bottom: 60px; font-size: 1.1rem; }
+    .cards { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 40px 50px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 260px;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      background: rgba(255,255,255,0.1);
+      border-color: #e94560;
+      box-shadow: 0 20px 40px rgba(233,69,96,0.2);
+    }
+    .card .icon { font-size: 3.5rem; margin-bottom: 20px; }
+    .card h2 { font-size: 1.4rem; margin-bottom: 10px; }
+    .card p { color: #a0aec0; font-size: 0.9rem; line-height: 1.5; }
+    .btn {
+      margin-top: 24px;
+      display: inline-block;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-red { background: #e94560; color: white; }
+    .btn-blue { background: #0f3460; color: white; border: 1px solid #e94560; }
+    .btn:hover { opacity: 0.85; transform: scale(1.03); }
+  </style>
+</head>
+<body>
+  <div class="logo">Smart<span>Complaint</span></div>
+  <p class="subtitle">College Grievance Management System</p>
+
+  <div class="cards">
+    <div class="card">
+    
+      <h2>I'm a Student</h2>
+      <p>File complaints, track their status, and message the admin directly.</p>
+      <a href="login.html?role=user" class="btn btn-red">Student Login</a>
+    </div>
+
+    <div class="card">
+  
+      <h2>I'm an Admin</h2>
+      <p>Manage all complaints, update statuses, and view system-wide stats.</p>
+      <a href="login.html?role=admin" class="btn btn-blue">Admin Login</a>
+    </div>
+  </div>
+</body>
+</html>
